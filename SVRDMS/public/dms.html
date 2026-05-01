@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Srivriddhi Enterprise — Document Pro System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;600&display=swap');
+
+:root {
+  --brand: #D4A017;
+  --brand2: #8B5E00;
+  --brand-light: #FFF8E7;
+  --brand-border: #EDD97A;
+  --text: #111;
+  --text2: #555;
+  --text3: #999;
+  --bg: #F5F3EE;
+  --surface: #fff;
+  --surface2: #FAFAF8;
+  --border: #E4DFD5;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  --r: 10px; --rl: 16px;
+  --success: #2A7A50; --success-bg: #EAF5EE;
+  --danger: #C0392B; --danger-bg: #FDE9E8;
+  --warn: #8A6000; --warn-bg: #FFF8E1;
+  --info: #1A5FA8; --info-bg: #E8F0FB;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--text);color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:300;box-shadow:0 2px 20px rgba(0,0,0,0.3)}
+.tb-brand{display:flex;align-items:center;gap:13px}
+.tb-logo-wrap{width:42px;height:42px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.tb-logo-wrap img{width:100%;height:100%;object-fit:contain}
+.tb-logo-letter{font-family:'Montserrat',sans-serif;font-size:18px;font-weight:600;color:#fff}
+.brand-main{font-family:'Montserrat',sans-serif;font-weight:600;font-size:16px;letter-spacing:6px;text-transform:uppercase;color:#fff;line-height:1}
+.brand-sub{font-family:'Montserrat',sans-serif;font-weight:300;font-size:10px;letter-spacing:3px;color:#ccc;margin-top:3px;text-transform:uppercase}
+.tb-right{display:flex;align-items:center;gap:14px}
+.tb-company-selector{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:var(--r);padding:5px 10px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;max-width:180px}
+.tb-company-selector option{background:#222;color:#fff}
+.tb-date{font-size:11.5px;color:#999}
+.tb-user{background:rgba(212,160,23,.2);color:var(--brand);border:1px solid rgba(212,160,23,.3);border-radius:99px;padding:4px 14px;font-size:12px;font-weight:500}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:calc(100vh - 58px)}
+
+/* ── SIDEBAR ── */
+.sidebar{width:210px;min-width:210px;background:var(--surface);border-right:1px solid var(--border);padding:1.25rem 0;display:flex;flex-direction:column;gap:2px}
+.nav-section-label{font-size:9.5px;text-transform:uppercase;letter-spacing:1.8px;color:var(--text3);padding:0 1.25rem;margin:12px 0 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .14s;margin:1px 8px;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.nav-item:hover{background:var(--brand-light);color:var(--brand2)}
+.nav-item.active{background:var(--brand-light);color:var(--brand2);font-weight:600;border-left:3px solid var(--brand);padding-left:11px}
+.nav-icon{width:17px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--brand);color:#fff;border-radius:99px;font-size:9.5px;font-weight:700;padding:1px 7px;min-width:18px;text-align:center}
+.nav-divider{height:1px;background:var(--border);margin:6px 14px}
+
+/* ── MAIN ── */
+.main{flex:1;padding:1.75rem 2rem;overflow-y:auto;min-width:0}
+
+/* ── PANEL ── */
+.panel{display:none;animation:fadeUp .2s ease}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:1.5rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.ph-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:3px}
+.ph-sub{font-size:12.5px;color:var(--text2)}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.2rem;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;cursor:default}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rl) var(--rl) 0 0}
+.stat-card.c-gold::before{background:var(--brand)}
+.stat-card.c-green::before{background:var(--success)}
+.stat-card.c-red::before{background:var(--danger)}
+.stat-card.c-blue::before{background:var(--info)}
+.s-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--text2);margin-bottom:6px}
+.s-val{font-size:26px;font-weight:600;color:var(--text)}
+.s-val.gold{color:var(--brand2)}
+.s-val.green{color:var(--success)}
+.s-val.red{color:var(--danger)}
+.s-val.blue{color:var(--info)}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.4rem;margin-bottom:1.1rem;box-shadow:var(--shadow)}
+.card-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:1.1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+
+/* ── FORM ── */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+input[type=text],input[type=date],input[type=email],input[type=color],input[type=tel],select,textarea{
+  padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13.5px;font-family:'DM Sans',sans-serif;
+  background:var(--surface);color:var(--text);outline:none;transition:border-color .14s,box-shadow .14s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(212,160,23,.12)}
+input[type=color]{padding:4px 6px;height:38px;cursor:pointer}
+textarea{resize:vertical;min-height:180px;line-height:1.75}
+select{cursor:pointer}
+
+/* ── DOC ID BANNER ── */
+.docid-banner{background:linear-gradient(135deg,#111 0%,#222 100%);border-radius:var(--rl);padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem;border:1px solid #333}
+.di-hint{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px}
+.di-num{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:var(--brand);letter-spacing:2px}
+.di-meta{font-size:11px;color:#666;margin-top:3px}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 18px;border-radius:var(--r);border:none;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .14s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{transform:translateY(-1px);opacity:.92}
+.btn:active{transform:translateY(0)}
+.btn-gold{background:var(--brand);color:#fff;box-shadow:0 2px 10px rgba(212,160,23,.3)}
+.btn-gold:hover{background:var(--brand2)}
+.btn-dark{background:var(--text);color:#fff}
+.btn-dark:hover{background:#333}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--brand);color:var(--brand2);background:var(--brand-light)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1.5px solid #f5b7b1}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-success{background:var(--success-bg);color:var(--success);border:1.5px solid #aadbbf}
+.btn-success:hover{background:var(--success);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-lg{padding:12px 28px;font-size:14px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.1rem}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--rl)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--surface2);padding:10px 13px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--brand-light)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.2px}
+.badge-issued{background:var(--success-bg);color:var(--success)}
+.badge-draft{background:var(--warn-bg);color:var(--warn)}
+.badge-cancelled{background:var(--danger-bg);color:var(--danger)}
+
+/* ── SEARCH ROW ── */
+.search-row{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap input{padding-left:32px}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:14px}
+
+/* ── VERIFY ── */
+.vresult{border-radius:var(--rl);padding:1.2rem;display:none;margin-top:1rem}
+.vok{background:var(--success-bg);border:1px solid #aadbbf}
+.vfail{background:var(--danger-bg);border:1px solid #f5b7b1}
+.vok h3{color:var(--success);font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.vfail h3{color:var(--danger);font-size:15px;margin-bottom:6px}
+.vrow{display:flex;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.vrow:last-child{border-bottom:none}
+.vk{color:#555;min-width:130px;font-weight:500;flex-shrink:0}
+.vv{color:var(--text)}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--rl);max-width:660px;width:94%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.mhdr{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.mhdr h3{font-family:'Playfair Display',serif;font-size:17px;font-weight:700}
+.mclose{width:28px;height:28px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:15px;color:var(--text2);display:flex;align-items:center;justify-content:center}
+.mclose:hover{background:var(--border)}
+.mbody{padding:1.25rem 1.5rem}
+.mfooter{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
+.irow{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;gap:16px}
+.irow:last-child{border-bottom:none}
+.ik{color:var(--text2);font-weight:500;min-width:130px;flex-shrink:0}
+.iv{color:var(--text);text-align:right;word-break:break-word}
+.cprev{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-top:10px;font-size:13px;line-height:1.75;white-space:pre-wrap;max-height:200px;overflow-y:auto}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--text);color:#fff;padding:11px 18px;border-radius:var(--rl);font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);z-index:9999;display:flex;align-items:center;gap:8px;max-width:360px;transform:translateY(100px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+.toast.warning{background:#c0820a}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3.5rem 2rem;color:var(--text2)}
+.empty-ico{font-size:38px;opacity:.35;margin-bottom:1rem}
+.empty-t{font-size:16px;font-weight:500;margin-bottom:5px}
+.empty-d{font-size:13px}
+
+/* ── ACTIVITY ── */
+.act-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.d-issued{background:var(--success)}
+.d-draft{background:var(--brand)}
+.d-cancelled{background:var(--danger)}
+.act-id{color:var(--brand2);font-weight:600;min-width:135px}
+.act-det{flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-time{color:var(--text3);font-size:11.5px;white-space:nowrap}
+
+/* ── QUICK ACTIONS ── */
+.qa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.qa{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1rem;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .15s;border:1px solid var(--border)}
+.qa:hover{border-color:var(--brand);background:var(--brand-light);transform:translateY(-2px);box-shadow:var(--shadow)}
+.qa-ico{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--brand-light);flex-shrink:0}
+.qa-t{font-weight:600;font-size:13px}
+.qa-d{font-size:11.5px;color:var(--text2);margin-top:2px}
+
+/* ── SETTINGS ── */
+.set-section{margin-bottom:1.5rem}
+.set-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--text2);margin-bottom:1rem;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:16px}
+.set-row:last-child{border-bottom:none}
+.sr-lbl{font-size:13.5px;font-weight:500}
+.sr-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.sr-right{min-width:200px;flex-shrink:0}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--r);padding:1.25rem;text-align:center;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.upload-zone:hover{border-color:var(--brand);background:var(--brand-light)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uz-ico{font-size:22px;margin-bottom:6px;opacity:.5}
+.uz-text{font-size:12px;color:var(--text2)}
+.uz-preview{max-width:100%;max-height:80px;margin-top:8px;border-radius:4px;display:none}
+
+/* ── TEMPLATES GRID ── */
+.tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1rem}
+.tpl-card{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);padding:1rem;cursor:pointer;transition:all .15s}
+.tpl-card:hover{border-color:var(--brand);background:var(--brand-light);transform:translateY(-1px)}
+.tpl-card.selected{border-color:var(--brand);background:var(--brand-light)}
+.tpl-ico{font-size:22px;margin-bottom:6px}
+.tpl-name{font-weight:600;font-size:13.5px;margin-bottom:3px}
+.tpl-desc{font-size:11.5px;color:var(--text2)}
+
+/* ── MULTI COMPANY ── */
+.company-card{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:all .15s}
+.company-card:hover{border-color:var(--brand)}
+.company-card.active-co{border-color:var(--brand);background:var(--brand-light)}
+.co-name{font-weight:600;font-size:14px}
+.co-sub{font-size:12px;color:var(--text2)}
+.co-badge{background:var(--success-bg);color:var(--success);border-radius:99px;font-size:10px;font-weight:700;padding:2px 9px}
+
+/* ── PREVIEW LETTERHEAD ── */
+.prev-wrap{background:#fff;border:1px solid #ddd;border-radius:8px;padding:38px 48px;font-family:'DM Sans',sans-serif;color:#1a1a1a;position:relative;overflow:hidden;min-height:800px;font-size:12px}
+.prev-topbar{height:4px;margin:-38px -48px 28px}
+.prev-rbar{position:absolute;right:0;top:0;width:6px;height:100%}
+.prev-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.prev-logo-area{display:flex;align-items:center;gap:10px}
+.prev-logo-img{max-height:50px;max-width:120px;object-fit:contain}
+.prev-co{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;letter-spacing:1px}
+.prev-enterprise{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin-top:1px}
+.prev-addr{text-align:right;font-size:10px;color:#666;line-height:1.7}
+.prev-divider{height:1px;margin:14px 0}
+.prev-meta{border:1px solid;border-radius:5px;padding:9px 12px;display:flex;gap:18px;flex-wrap:wrap;font-size:10px;margin-bottom:18px}
+.pm-k{color:#888;text-transform:uppercase;letter-spacing:.5px;font-size:8.5px;margin-bottom:2px}
+.pm-v{font-weight:700;font-size:11px}
+.prev-to{margin-bottom:14px;font-size:12px}
+.prev-to .toname{font-weight:700;font-size:13px}
+.prev-subj{font-size:13px;font-weight:700;margin-bottom:14px;padding-bottom:5px}
+.prev-body{font-size:12px;line-height:1.85;white-space:pre-wrap;min-height:180px}
+.prev-sign{margin-top:36px;font-size:12px}
+.prev-sign-img{max-height:50px;margin:8px 0}
+.prev-signer{font-weight:700;margin-top:4px}
+.prev-desig{color:#666;font-size:11px}
+.prev-footer{position:absolute;bottom:0;left:0;right:0;color:#fff;font-size:8px;text-align:center;padding:4px}
+.prev-wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:62px;font-weight:900;opacity:.06;pointer-events:none;white-space:nowrap;text-transform:uppercase;letter-spacing:8px}
+
+/* ── COLOR SWATCH ── */
+.color-row{display:flex;align-items:center;gap:10px}
+.color-row input[type=color]{width:44px;height:36px;padding:2px;border-radius:var(--r);flex-shrink:0}
+.color-row input[type=text]{flex:1}
+
+/* ── TOGGLE ── */
+.toggle-wrap{display:flex;align-items:center;gap:8px}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:#ccc;border-radius:99px;transition:.2s}
+.toggle input:checked~.toggle-track{background:var(--brand)}
+.toggle-thumb{position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle input:checked~.toggle-track~.toggle-thumb{left:21px}
+.toggle-lbl{font-size:13px;color:var(--text2)}
+
+/* ── CHIP ── */
+.chip{display:inline-flex;align-items:center;background:var(--brand-light);border:1px solid var(--brand-border);color:var(--brand2);border-radius:99px;padding:3px 11px;font-size:11.5px;font-weight:600;letter-spacing:.4px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){.stats-grid{grid-template-columns:repeat(2,1fr)}.qa-grid{grid-template-columns:repeat(2,1fr)}.grid-3,.grid-4{grid-template-columns:1fr 1fr}.sidebar{display:none}}
+@media(max-width:600px){.stats-grid{grid-template-columns:1fr}.qa-grid{grid-template-columns:1fr}.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.main{padding:1rem}}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ddd;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:#bbb}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-logo-wrap" id="tb-logo-wrap">
+      <span class="tb-logo-letter" id="tb-logo-letter">S</span>
+    </div>
+    <div style="display:flex;flex-direction:column;line-height:1">
+      <div class="brand-main" id="tb-name">SRIVRIDDHI</div>
+      <div class="brand-sub" id="tb-sub">Enterprise</div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <select class="tb-company-selector" id="company-switcher" onchange="switchCompany(this.value)">
+    </select>
+    <div class="tb-date" id="topbar-date"></div>
+    <div class="tb-user">Admin</div>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-section-label">Main</div>
+    <button class="nav-item active" onclick="showPanel('dashboard')"><span class="nav-icon">📊</span>Dashboard</button>
+    <button class="nav-item" onclick="showPanel('create')"><span class="nav-icon">✏️</span>Naya Document</button>
+    <button class="nav-item" onclick="showPanel('records')"><span class="nav-icon">📁</span>Sare Documents<span class="nav-badge" id="sidebar-count">0</span></button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Tools</div>
+    <button class="nav-item" onclick="showPanel('templates')"><span class="nav-icon">📋</span>Templates</button>
+    <button class="nav-item" onclick="showPanel('verify')"><span class="nav-icon">🔍</span>Verify Document</button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Setup</div>
+    <button class="nav-item" onclick="showPanel('companies')"><span class="nav-icon">🏢</span>Companies</button>
+    <button class="nav-item" onclick="showPanel('settings')"><span class="nav-icon">⚙️</span>Settings</button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Data</div>
+    <button class="nav-item" onclick="exportData()"><span class="nav-icon">💾</span>Export Backup</button>
+    <button class="nav-item" onclick="document.getElementById('imp-file').click()"><span class="nav-icon">📥</span>Import Data</button>
+    <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ═══════════════ DASHBOARD ═══════════════ -->
+    <div id="panel-dashboard" class="panel active">
+      <div class="ph">
+        <div><div class="ph-title">Dashboard</div><div class="ph-sub">Documents ka overview</div></div>
+        <button class="btn btn-gold" onclick="showPanel('create')">+ Naya Document</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card c-gold"><div class="s-label">Kul Documents</div><div class="s-val gold" id="st-total">0</div></div>
+        <div class="stat-card c-green"><div class="s-label">Issued</div><div class="s-val green" id="st-issued">0</div></div>
+        <div class="stat-card c-blue"><div class="s-label">Draft</div><div class="s-val blue" id="st-draft">0</div></div>
+        <div class="stat-card c-red"><div class="s-label">Cancelled</div><div class="s-val red" id="st-cancel">0</div></div>
+      </div>
+      <div class="qa-grid">
+        <div class="qa" onclick="showPanel('create')"><div class="qa-ico">📝</div><div><div class="qa-t">Document Banao</div><div class="qa-d">Naya letter issue karein</div></div></div>
+        <div class="qa" onclick="showPanel('templates')"><div class="qa-ico">📋</div><div><div class="qa-t">Templates Use Karein</div><div class="qa-d">Ready-made templates</div></div></div>
+        <div class="qa" onclick="showPanel('verify')"><div class="qa-ico">🔍</div><div><div class="qa-t">Verify Karein</div><div class="qa-d">Document authenticity check</div></div></div>
+      </div>
+      <div class="card"><div class="card-title">📋 Recent Activity</div><div id="activity-list"></div></div>
+    </div>
+
+    <!-- ═══════════════ CREATE ═══════════════ -->
+    <div id="panel-create" class="panel">
+      <div class="ph"><div><div class="ph-title">Naya Document</div><div class="ph-sub">Company letterhead par document issue karein</div></div></div>
+
+      <!-- Doc ID Banner -->
+      <div class="docid-banner">
+        <div>
+          <div class="di-hint">Auto Document Number</div>
+          <div class="di-num" id="new-doc-id">SVE-2026-BL-0001</div>
+          <div class="di-meta">Automatically assign hoga</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div style="text-align:right"><div style="font-size:10px;color:#888">Aaj ki Tarikh</div><div id="banner-date" style="font-size:13px;color:#ccc;font-weight:500"></div></div>
+          <button class="btn btn-outline" onclick="refreshDocId()" style="color:#aaa;border-color:#444;font-size:12px;padding:6px 12px">🔄</button>
+        </div>
+      </div>
+
+      <!-- Template quick-select -->
+      <div class="card">
+        <div class="card-title">⚡ Template Se Shuru Karein (Optional)</div>
+        <div class="tpl-grid" id="quick-tpl-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📄 Document Details</div>
+        <div class="grid-4" style="gap:12px">
+          <div class="fg"><label>Document Type</label>
+            <select id="doc-type" onchange="refreshDocId()">
+              <option value="BL">Business Letter</option>
+              <option value="PO">Purchase Order</option>
+              <option value="INV">Invoice / Bill</option>
+              <option value="AGR">Agreement / Contract</option>
+              <option value="NTC">Notice</option>
+              <option value="QT">Quotation</option>
+              <option value="APT">Appointment Letter</option>
+              <option value="EXP">Experience Letter</option>
+              <option value="NOC">NOC</option>
+              <option value="OTH">Other</option>
+            </select></div>
+          <div class="fg"><label>Issue Date</label><input type="date" id="doc-date"></div>
+          <div class="fg"><label>Priority</label>
+            <select id="doc-priority">
+              <option>Normal</option><option>Urgent</option><option>Confidential</option><option>For Immediate Action</option>
+            </select></div>
+          <div class="fg"><label>Reference No.</label><input type="text" id="ref-no" placeholder="Optional"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👤 Recipient Details</div>
+        <div class="grid-2" style="gap:12px">
+          <div class="fg"><label>Recipient Name *</label><input type="text" id="to-name" placeholder="Shri Ramesh Kumar"></div>
+          <div class="fg"><label>Designation / Company</label><input type="text" id="to-company" placeholder="Manager, ABC Pvt. Ltd."></div>
+          <div class="fg"><label>Address</label><input type="text" id="to-address" placeholder="Street address"></div>
+          <div class="fg"><label>City / State</label><input type="text" id="to-city" placeholder="Sagar, MP"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 Document Content</div>
+        <div style="display:grid;gap:12px">
+          <div class="fg"><label>Subject *</label><input type="text" id="subject" placeholder="Document ka vishay"></div>
+          <div class="fg"><label>Salutation</label>
+            <select id="salutation">
+              <option>Dear Sir / Madam,</option><option>Respected Sir,</option><option>Respected Madam,</option>
+              <option>To Whomsoever It May Concern,</option><option>Dear Sir,</option>
+            </select></div>
+          <div class="fg full"><label>Body Content *</label><textarea id="content" placeholder="Yahan apna pura content likhein..."></textarea></div>
+          <div class="fg"><label>Closing Note</label><input type="text" id="closing" placeholder="Thanking you..."></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✍️ Signatory</div>
+        <div class="grid-2" style="gap:12px">
+          <div class="fg"><label>Issued By *</label><input type="text" id="issued-by" placeholder="Rajesh Agrawal"></div>
+          <div class="fg"><label>Designation</label><input type="text" id="designation" placeholder="Proprietor"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-gold btn-lg" onclick="issueDocument()">📄 PDF Issue Karein</button>
+        <button class="btn btn-dark" onclick="previewDocument()">👁 Preview</button>
+        <button class="btn btn-outline" onclick="saveDraft()">💾 Draft</button>
+        <button class="btn btn-outline" onclick="clearForm()">🗑 Clear</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════ RECORDS ═══════════════ -->
+    <div id="panel-records" class="panel">
+      <div class="ph"><div><div class="ph-title">Sare Documents</div><div class="ph-sub">Issued, draft aur cancelled records</div></div>
+        <button class="btn btn-gold" onclick="showPanel('create')">+ Naya Document</button></div>
+      <div class="search-row">
+        <div class="search-wrap"><span class="si">🔍</span><input type="text" id="search-input" placeholder="Search — Doc no., naam, subject..." oninput="renderRecords()"></div>
+        <select id="filter-type" onchange="renderRecords()" style="width:155px">
+          <option value="">Sab Types</option>
+          <option value="BL">Business Letter</option><option value="PO">Purchase Order</option>
+          <option value="INV">Invoice</option><option value="AGR">Agreement</option>
+          <option value="NTC">Notice</option><option value="QT">Quotation</option>
+          <option value="APT">Appointment</option><option value="EXP">Experience</option>
+          <option value="NOC">NOC</option><option value="OTH">Other</option>
+        </select>
+        <select id="filter-status" onchange="renderRecords()" style="width:130px">
+          <option value="">Sab Status</option><option value="issued">Issued</option>
+          <option value="draft">Draft</option><option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr>
+        <th>Doc No.</th><th>Date</th><th>Type</th><th>To</th><th>Subject</th><th>Priority</th><th>Status</th><th>Actions</th>
+      </tr></thead><tbody id="records-tbody"></tbody></table></div>
+      <div id="records-empty" class="empty" style="display:none">
+        <div class="empty-ico">📭</div><div class="empty-t">Koi document nahi mila</div><div class="empty-d">Search clear karein ya naya banao</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ TEMPLATES ═══════════════ -->
+    <div id="panel-templates" class="panel">
+      <div class="ph"><div><div class="ph-title">Document Templates</div><div class="ph-sub">Ready-made templates se jaldi shuru karein</div></div></div>
+      <div id="tpl-list" class="tpl-grid" style="grid-template-columns:repeat(2,1fr)"></div>
+    </div>
+
+    <!-- ═══════════════ VERIFY ═══════════════ -->
+    <div id="panel-verify" class="panel">
+      <div class="ph"><div><div class="ph-title">Document Verification</div><div class="ph-sub">Genuineness check karein</div></div></div>
+      <div style="max-width:560px;margin:0 auto">
+        <div class="card">
+          <div class="card-title">🔍 Document Number se Verify Karein</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.7">Document number daalo — system confirm karega ki genuine hai ya nahi.</p>
+          <div style="display:flex;gap:10px">
+            <input type="text" id="verify-input" placeholder="SVE-2026-BL-0001" style="flex:1;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')verifyDocument()">
+            <button class="btn btn-gold" onclick="verifyDocument()">Verify ✓</button>
+          </div>
+          <div id="vresult" class="vresult"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">ℹ️ Verification Guide</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.9">
+            <p>✅ <strong>Genuine:</strong> Poori details dikhegi.</p><br>
+            <p>❌ <strong>Fake/Invalid:</strong> Number nahi mila — tampered ho sakta hai.</p><br>
+            <p>⚠️ <strong>Cancelled:</strong> Document cancel kiya gaya hai.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════ COMPANIES ═══════════════ -->
+    <div id="panel-companies" class="panel">
+      <div class="ph">
+        <div><div class="ph-title">Companies</div><div class="ph-sub">Multiple company profiles manage karein</div></div>
+        <button class="btn btn-gold" onclick="openAddCompany()">+ Company Add Karein</button>
+      </div>
+      <div id="company-list"></div>
+    </div>
+
+    <!-- ═══════════════ SETTINGS ═══════════════ -->
+    <div id="panel-settings" class="panel">
+      <div class="ph"><div><div class="ph-title">Settings</div><div class="ph-sub" id="settings-company-tag"></div></div>
+        <button class="btn btn-gold" onclick="saveSettings()">💾 Save Karein</button></div>
+
+      <div class="card">
+        <div class="card-title">🏢 Company Information</div>
+        <div class="grid-2" style="gap:12px">
+          <div class="fg"><label>Company Name</label><input type="text" id="s-name" value="SRIVRIDDHI Enterprise"></div>
+          <div class="fg"><label>Document Prefix</label><input type="text" id="s-prefix" value="SVE" placeholder="SVE"></div>
+          <div class="fg"><label>Address Line 1</label><input type="text" id="s-addr1" value="Plot No. 66B, Sidguwan Industrial Area"></div>
+          <div class="fg"><label>Address Line 2</label><input type="text" id="s-addr2" value="Sagar, MP - 470004, India"></div>
+          <div class="fg"><label>Phone</label><input type="text" id="s-phone" value="+91-7565-000-365"></div>
+          <div class="fg"><label>Email</label><input type="text" id="s-email" value="info@srivriddhi.com"></div>
+          <div class="fg"><label>Website</label><input type="text" id="s-website" value="www.srivriddhi.com"></div>
+          <div class="fg"><label>GSTIN (optional)</label><input type="text" id="s-gst" placeholder="Optional"></div>
+          <div class="fg"><label>Verify URL (for QR)</label><input type="text" id="s-verifyurl" placeholder="https://yourdomain.com/verify"></div>
+          <div class="fg"><label>Document Year</label>
+            <select id="s-year"><option>2024</option><option>2025</option><option selected>2026</option><option>2027</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎨 Branding</div>
+        <div class="grid-2" style="gap:16px">
+          <div class="fg"><label>Primary Color (Brand)</label>
+            <div class="color-row"><input type="color" id="s-color1" value="#D4A017"><input type="text" id="s-color1-hex" value="#D4A017" placeholder="#D4A017" oninput="syncColor('s-color1','s-color1-hex')"></div></div>
+          <div class="fg"><label>Secondary Color</label>
+            <div class="color-row"><input type="color" id="s-color2" value="#8B5E00"><input type="text" id="s-color2-hex" value="#8B5E00" placeholder="#8B5E00" oninput="syncColor('s-color2','s-color2-hex')"></div></div>
+          <div class="fg"><label>Company Logo</label>
+            <div class="upload-zone" id="logo-zone">
+              <input type="file" accept="image/*" onchange="handleImageUpload(event,'logo')">
+              <div class="uz-ico">🖼</div>
+              <div class="uz-text">Click to upload logo (PNG/JPG)</div>
+              <img id="logo-preview" class="uz-preview" alt="Logo preview">
+            </div></div>
+          <div class="fg"><label>Signature Image</label>
+            <div class="upload-zone" id="sig-zone">
+              <input type="file" accept="image/*" onchange="handleImageUpload(event,'signature')">
+              <div class="uz-ico">✍️</div>
+              <div class="uz-text">Click to upload signature</div>
+              <img id="sig-preview" class="uz-preview" alt="Signature preview">
+            </div></div>
+          <div class="fg"><label>Footer Text</label><input type="text" id="s-footer" placeholder="Custom footer text (optional)"></div>
+          <div class="fg"><label>Watermark Text</label><input type="text" id="s-watermark" placeholder="e.g. CONFIDENTIAL, SAMPLE"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ Preferences</div>
+        <div class="set-row">
+          <div><div class="sr-lbl">Watermark Enable</div><div class="sr-desc">PDF mein watermark dikhao</div></div>
+          <div class="sr-right">
+            <label class="toggle"><input type="checkbox" id="s-wm-on"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><div class="sr-lbl">QR Code in PDF</div><div class="sr-desc">Verification QR add karo</div></div>
+          <div class="sr-right">
+            <label class="toggle"><input type="checkbox" id="s-qr-on" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+        </div>
+        <div class="set-row">
+          <div><div class="sr-lbl">Default Signatory</div><div class="sr-desc">Auto-fill signatory name</div></div>
+          <div class="sr-right"><input type="text" id="s-def-sign" placeholder="Naam" style="max-width:200px"></div>
+        </div>
+        <div class="set-row">
+          <div><div class="sr-lbl">Default Designation</div><div class="sr-desc">Auto-fill designation</div></div>
+          <div class="sr-right"><input type="text" id="s-def-desig" placeholder="Designation" style="max-width:200px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="color:var(--danger)">⚠️ Danger Zone</div>
+        <div class="set-row">
+          <div><div class="sr-lbl">Sab Documents Delete Karein</div><div class="sr-desc">Yeh undo nahi hoga</div></div>
+          <div class="sr-right"><button class="btn btn-danger btn-sm" onclick="clearAllData()">Delete All</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══ VIEW MODAL ═══ -->
+<div id="view-modal" class="modal-overlay">
+  <div class="modal"><div class="mhdr"><h3 id="m-title">Document</h3><button class="mclose" onclick="closeModal('view-modal')">✕</button></div>
+  <div class="mbody" id="m-body"></div><div class="mfooter" id="m-footer"></div></div>
+</div>
+
+<!-- ═══ PREVIEW MODAL ═══ -->
+<div id="preview-modal" class="modal-overlay">
+  <div class="modal" style="max-width:720px">
+    <div class="mhdr"><h3>Document Preview</h3><button class="mclose" onclick="closeModal('preview-modal')">✕</button></div>
+    <div class="mbody" style="padding:1rem"><div id="preview-content"></div></div>
+    <div class="mfooter">
+      <button class="btn btn-gold" onclick="closeModal('preview-modal');issueDocument()">📄 PDF Issue Karein</button>
+      <button class="btn btn-outline" onclick="closeModal('preview-modal')">Wapas</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADD COMPANY MODAL ═══ -->
+<div id="co-modal" class="modal-overlay">
+  <div class="modal" style="max-width:540px">
+    <div class="mhdr"><h3 id="co-modal-title">Company Add Karein</h3><button class="mclose" onclick="closeModal('co-modal')">✕</button></div>
+    <div class="mbody">
+      <div style="display:grid;gap:12px">
+        <input type="hidden" id="co-edit-id">
+        <div class="fg"><label>Company Name *</label><input type="text" id="co-name" placeholder="e.g. ABC Enterprises"></div>
+        <div class="grid-2" style="gap:12px">
+          <div class="fg"><label>Prefix</label><input type="text" id="co-prefix" placeholder="ABC"></div>
+          <div class="fg"><label>Year</label><select id="co-year"><option>2024</option><option>2025</option><option selected>2026</option><option>2027</option></select></div>
+        </div>
+        <div class="fg"><label>Address</label><input type="text" id="co-addr" placeholder="Address"></div>
+        <div class="grid-2" style="gap:12px">
+          <div class="fg"><label>Phone</label><input type="text" id="co-phone"></div>
+          <div class="fg"><label>Email</label><input type="text" id="co-email"></div>
+        </div>
+        <div class="fg"><label>Website</label><input type="text" id="co-website"></div>
+        <div class="fg"><label>Brand Color</label>
+          <div class="color-row"><input type="color" id="co-color" value="#D4A017"><input type="text" id="co-color-hex" value="#D4A017" oninput="syncColor('co-color','co-color-hex')"></div></div>
+      </div>
+    </div>
+    <div class="mfooter">
+      <button class="btn btn-gold" onclick="saveCompany()">💾 Save</button>
+      <button class="btn btn-outline" onclick="closeModal('co-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+<!-- QR helper div (hidden) -->
+<div id="qr-gen" style="display:none;position:fixed;left:-9999px;top:-9999px"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA LAYER
+═══════════════════════════════════════════════════ */
+const DOCS_KEY  = 'sve_dms_v3';
+const CO_KEY    = 'sve_companies_v1';
+const ACTIVE_CO = 'sve_active_co';
+
+let docs = [];
+let companies = [];
+let activeCoId = null;
+
+const DEFAULT_CO = {
+  id: 'default',
+  name: 'SRIVRIDDHI Enterprise',
+  prefix: 'SVE',
+  addr1: 'Plot No. 66B, Sidguwan Industrial Area',
+  addr2: 'Sagar, MP - 470004, India',
+  phone: '+91-7565-000-365',
+  email: 'info@srivriddhi.com',
+  website: 'www.srivriddhi.com',
+  gst: '',
+  verifyUrl: '',
+  year: '2026',
+  color1: '#D4A017',
+  color2: '#8B5E00',
+  footerText: '',
+  watermarkText: 'SRIVRIDDHI',
+  watermarkOn: false,
+  qrOn: true,
+  logo: null,
+  signature: null,
+  defaultSignatory: '',
+  defaultDesignation: ''
+};
+
+function loadAll() {
+  try { docs = JSON.parse(localStorage.getItem(DOCS_KEY)||'[]'); } catch(e){ docs=[]; }
+  try {
+    companies = JSON.parse(localStorage.getItem(CO_KEY)||'[]');
+    if(!companies.length){ companies = [JSON.parse(JSON.stringify(DEFAULT_CO))]; }
+  } catch(e){ companies=[JSON.parse(JSON.stringify(DEFAULT_CO))]; }
+  activeCoId = localStorage.getItem(ACTIVE_CO) || companies[0].id;
+  if(!companies.find(c=>c.id===activeCoId)) activeCoId = companies[0].id;
+}
+function saveDocs(){ localStorage.setItem(DOCS_KEY, JSON.stringify(docs)); }
+function saveCo(){
+  localStorage.setItem(CO_KEY, JSON.stringify(companies));
+  localStorage.setItem(ACTIVE_CO, activeCoId);
+}
+function getActiveCo(){ return companies.find(c=>c.id===activeCoId)||companies[0]; }
+function getDocsForCo(coId){ return docs.filter(d=>d.coId===(coId||activeCoId)); }
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const map=['dashboard','create','records','templates','verify','companies','settings'];
+  const idx=map.indexOf(id);
+  const btns=document.querySelectorAll('.nav-item');
+  if(idx>=0&&btns[idx]) btns[idx].classList.add('active');
+  if(id==='records') renderRecords();
+  if(id==='dashboard') updateDashboard();
+  if(id==='settings') loadSettingsUI();
+  if(id==='companies') renderCompanies();
+  if(id==='templates') renderTemplatesPage();
+}
+
+/* ═══════════════════════════════════════════════════
+   SETTINGS UI
+═══════════════════════════════════════════════════ */
+function loadSettingsUI(){
+  const co=getActiveCo();
+  document.getElementById('settings-company-tag').textContent='Editing: '+co.name;
+  const f={
+    's-name':co.name,'s-prefix':co.prefix,'s-addr1':co.addr1,'s-addr2':co.addr2,
+    's-phone':co.phone,'s-email':co.email,'s-website':co.website,'s-gst':co.gst||'',
+    's-verifyurl':co.verifyUrl||'','s-year':co.year,'s-color1':co.color1,'s-color2':co.color2,
+    's-color1-hex':co.color1,'s-color2-hex':co.color2,'s-footer':co.footerText||'',
+    's-watermark':co.watermarkText||'','s-def-sign':co.defaultSignatory||'',
+    's-def-desig':co.defaultDesignation||''
+  };
+  Object.entries(f).forEach(([id,val])=>{ const el=document.getElementById(id); if(el) el.value=val; });
+  document.getElementById('s-wm-on').checked=!!co.watermarkOn;
+  document.getElementById('s-qr-on').checked=co.qrOn!==false;
+  if(co.logo){ const p=document.getElementById('logo-preview'); p.src=co.logo; p.style.display='block'; }
+  if(co.signature){ const p=document.getElementById('sig-preview'); p.src=co.signature; p.style.display='block'; }
+}
+
+function saveSettings(){
+  const co=getActiveCo();
+  co.name=document.getElementById('s-name').value||co.name;
+  co.prefix=document.getElementById('s-prefix').value||co.prefix;
+  co.addr1=document.getElementById('s-addr1').value;
+  co.addr2=document.getElementById('s-addr2').value;
+  co.phone=document.getElementById('s-phone').value;
+  co.email=document.getElementById('s-email').value;
+  co.website=document.getElementById('s-website').value;
+  co.gst=document.getElementById('s-gst').value;
+  co.verifyUrl=document.getElementById('s-verifyurl').value;
+  co.year=document.getElementById('s-year').value;
+  co.color1=document.getElementById('s-color1').value;
+  co.color2=document.getElementById('s-color2').value;
+  co.footerText=document.getElementById('s-footer').value;
+  co.watermarkText=document.getElementById('s-watermark').value;
+  co.watermarkOn=document.getElementById('s-wm-on').checked;
+  co.qrOn=document.getElementById('s-qr-on').checked;
+  co.defaultSignatory=document.getElementById('s-def-sign').value;
+  co.defaultDesignation=document.getElementById('s-def-desig').value;
+  saveCo();
+  applyBranding();
+  updateCompanySwitcher();
+  showToast('✅ Settings save ho gayi!','success');
+  refreshDocId();
+}
+
+function syncColor(colorId, textId){
+  const hex=document.getElementById(textId).value;
+  if(/^#[0-9A-Fa-f]{6}$/.test(hex)) document.getElementById(colorId).value=hex;
+}
+
+function handleImageUpload(event, type){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const data=e.target.result;
+    const co=getActiveCo();
+    if(type==='logo'){
+      co.logo=data;
+      const p=document.getElementById('logo-preview');
+      p.src=data; p.style.display='block';
+      applyBranding();
+    } else {
+      co.signature=data;
+      const p=document.getElementById('sig-preview');
+      p.src=data; p.style.display='block';
+    }
+    saveCo();
+    showToast(type==='logo'?'Logo upload ho gaya!':'Signature upload ho gaya!','success');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ═══════════════════════════════════════════════════
+   BRANDING
+═══════════════════════════════════════════════════ */
+function applyBranding(){
+  const co=getActiveCo();
+  const r=document.documentElement.style;
+  r.setProperty('--brand', co.color1);
+  r.setProperty('--brand2', co.color2);
+  // Topbar logo
+  const wrap=document.getElementById('tb-logo-wrap');
+  if(co.logo){
+    wrap.innerHTML=`<img src="${co.logo}" style="width:100%;height:100%;object-fit:contain;border-radius:50%">`;
+  } else {
+    wrap.innerHTML=`<span class="tb-logo-letter">${(co.name||'S')[0].toUpperCase()}</span>`;
+  }
+  // Show company name without trailing "Enterprise" word (already shown in brand-sub)
+  const cleanName=co.name.replace(/\s*enterprise\s*$/i,'').trim();
+  document.getElementById('tb-name').textContent=cleanName.toUpperCase();
+}
+
+/* ═══════════════════════════════════════════════════
+   MULTI COMPANY
+═══════════════════════════════════════════════════ */
+function updateCompanySwitcher(){
+  const sel=document.getElementById('company-switcher');
+  sel.innerHTML=companies.map(c=>`<option value="${c.id}"${c.id===activeCoId?' selected':''}>${c.name}</option>`).join('');
+}
+function switchCompany(id){
+  activeCoId=id;
+  saveCo();
+  applyBranding();
+  refreshDocId();
+  updateStats();
+  renderActivity();
+  showToast('Switched to: '+getActiveCo().name,'success');
+}
+function renderCompanies(){
+  const el=document.getElementById('company-list');
+  el.innerHTML=companies.map(c=>`
+    <div class="company-card${c.id===activeCoId?' active-co':''}">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:38px;height:38px;border-radius:50%;background:${c.color1||'#D4A017'};display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:16px;overflow:hidden;flex-shrink:0">
+          ${c.logo?`<img src="${c.logo}" style="width:100%;height:100%;object-fit:cover">`:(c.name||'?')[0].toUpperCase()}
+        </div>
+        <div>
+          <div class="co-name">${c.name}</div>
+          <div class="co-sub">${c.prefix}-${c.year} | ${c.email||'—'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        ${c.id===activeCoId?'<span class="co-badge">Active</span>':'<button class="btn btn-outline btn-sm" onclick="switchCompany(\''+c.id+'\')">Set Active</button>'}
+        <button class="btn btn-outline btn-sm" onclick="editCompany('${c.id}')">Edit</button>
+        ${c.id!=='default'?`<button class="btn btn-danger btn-sm" onclick="deleteCompany('${c.id}')">Delete</button>`:''}
+      </div>
+    </div>`).join('');
+}
+function openAddCompany(){
+  document.getElementById('co-edit-id').value='';
+  document.getElementById('co-modal-title').textContent='Company Add Karein';
+  ['co-name','co-prefix','co-addr','co-phone','co-email','co-website'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('co-color').value='#D4A017';
+  document.getElementById('co-color-hex').value='#D4A017';
+  document.getElementById('co-modal').classList.add('open');
+}
+function editCompany(id){
+  const c=companies.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('co-edit-id').value=id;
+  document.getElementById('co-modal-title').textContent='Company Edit Karein';
+  document.getElementById('co-name').value=c.name||'';
+  document.getElementById('co-prefix').value=c.prefix||'';
+  document.getElementById('co-year').value=c.year||'2026';
+  document.getElementById('co-addr').value=(c.addr1||'')+(c.addr2?', '+c.addr2:'');
+  document.getElementById('co-phone').value=c.phone||'';
+  document.getElementById('co-email').value=c.email||'';
+  document.getElementById('co-website').value=c.website||'';
+  document.getElementById('co-color').value=c.color1||'#D4A017';
+  document.getElementById('co-color-hex').value=c.color1||'#D4A017';
+  document.getElementById('co-modal').classList.add('open');
+}
+function saveCompany(){
+  const editId=document.getElementById('co-edit-id').value;
+  const name=document.getElementById('co-name').value.trim();
+  if(!name){ showToast('Company naam zaroori hai!','error'); return; }
+  const data={
+    name, prefix:document.getElementById('co-prefix').value||name.slice(0,3).toUpperCase(),
+    year:document.getElementById('co-year').value,
+    addr1:document.getElementById('co-addr').value,
+    addr2:'', phone:document.getElementById('co-phone').value,
+    email:document.getElementById('co-email').value, website:document.getElementById('co-website').value,
+    color1:document.getElementById('co-color').value, color2:'#333',
+    gst:'',verifyUrl:'',footerText:'',watermarkText:'CONFIDENTIAL',watermarkOn:false,qrOn:true,
+    logo:null,signature:null,defaultSignatory:'',defaultDesignation:''
+  };
+  if(editId){
+    const idx=companies.findIndex(c=>c.id===editId);
+    if(idx>=0){ companies[idx]={...companies[idx],...data}; }
+  } else {
+    data.id='co_'+Date.now();
+    companies.push(data);
+  }
+  saveCo(); updateCompanySwitcher(); renderCompanies(); closeModal('co-modal');
+  showToast('Company save ho gayi!','success');
+}
+function deleteCompany(id){
+  if(!confirm('Yeh company delete karein?')) return;
+  companies=companies.filter(c=>c.id!==id);
+  if(activeCoId===id) activeCoId=companies[0].id;
+  saveCo(); updateCompanySwitcher(); renderCompanies(); applyBranding();
+  showToast('Company deleted','warning');
+}
+
+/* ═══════════════════════════════════════════════════
+   DOC NUMBERING (Phase 11 — advanced)
+   Format: PREFIX-YEAR-TYPE-XXXX (per-type counter)
+═══════════════════════════════════════════════════ */
+const TYPE_LABELS={BL:'BL',PO:'PO',INV:'INV',AGR:'AGR',NTC:'NTC',QT:'QT',APT:'APT',EXP:'EXP',NOC:'NOC',OTH:'OTH'};
+function getNextDocId(){
+  const co=getActiveCo();
+  const year=co.year||new Date().getFullYear();
+  const typeCode=document.getElementById('doc-type')?.value||'BL';
+  const prefix=`${co.prefix}-${year}-${typeCode}-`;
+  const coDocs=getDocsForCo(activeCoId);
+  const nums=coDocs.filter(d=>d.id.startsWith(prefix)).map(d=>parseInt(d.id.replace(prefix,''))||0);
+  const next=nums.length?Math.max(...nums)+1:1;
+  return prefix+String(next).padStart(4,'0');
+}
+function refreshDocId(){
+  const el=document.getElementById('new-doc-id');
+  if(el) el.textContent=getNextDocId();
+}
+
+/* ═══════════════════════════════════════════════════
+   FORM HELPERS
+═══════════════════════════════════════════════════ */
+function setDefaultDate(){
+  const d=new Date();
+  const el=document.getElementById('doc-date');
+  if(el) el.value=d.toISOString().split('T')[0];
+  const bd=document.getElementById('banner-date');
+  if(bd) bd.textContent=d.toLocaleDateString('en-IN');
+}
+function getFormData(){
+  const typeEl=document.getElementById('doc-type');
+  return {
+    id: document.getElementById('new-doc-id').textContent.trim(),
+    coId: activeCoId,
+    date: document.getElementById('doc-date').value,
+    typeCode: typeEl.value,
+    type: typeEl.options[typeEl.selectedIndex].text,
+    priority: document.getElementById('doc-priority').value,
+    refNo: document.getElementById('ref-no').value.trim(),
+    toName: document.getElementById('to-name').value.trim(),
+    toCompany: document.getElementById('to-company').value.trim(),
+    toAddress: document.getElementById('to-address').value.trim(),
+    toCity: document.getElementById('to-city').value.trim(),
+    salutation: document.getElementById('salutation').value,
+    subject: document.getElementById('subject').value.trim(),
+    content: document.getElementById('content').value.trim(),
+    closing: document.getElementById('closing').value.trim(),
+    issuedBy: document.getElementById('issued-by').value.trim(),
+    designation: document.getElementById('designation').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+}
+function validateForm(d){
+  if(!d.toName){ showToast('Recipient naam zaroori hai!','error'); return false; }
+  if(!d.subject){ showToast('Subject zaroori hai!','error'); return false; }
+  if(!d.content){ showToast('Content zaroori hai!','error'); return false; }
+  if(!d.issuedBy){ showToast('Issued by naam zaroori hai!','error'); return false; }
+  return true;
+}
+function clearForm(){
+  ['ref-no','to-name','to-company','to-address','to-city','subject','content','closing'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  const co=getActiveCo();
+  const sb=document.getElementById('issued-by'); if(sb) sb.value=co.defaultSignatory||'';
+  const sd=document.getElementById('designation'); if(sd) sd.value=co.defaultDesignation||'';
+  setDefaultDate(); refreshDocId();
+  showToast('Form clear ho gaya','warning');
+}
+function prefillDefaults(){
+  const co=getActiveCo();
+  const sb=document.getElementById('issued-by'); if(sb&&co.defaultSignatory) sb.value=co.defaultSignatory;
+  const sd=document.getElementById('designation'); if(sd&&co.defaultDesignation) sd.value=co.defaultDesignation;
+}
+
+/* ═══════════════════════════════════════════════════
+   ISSUE / SAVE
+═══════════════════════════════════════════════════ */
+function issueDocument(){
+  const data=getFormData();
+  if(!validateForm(data)) return;
+  data.status='issued';
+  docs.push(data);
+  saveDocs(); updateStats();
+  generatePDF(data);
+  refreshDocId(); clearForm();
+  showToast('✅ '+data.id+' issued! PDF download ho rahi hai.','success');
+}
+function saveDraft(){
+  const data=getFormData();
+  if(!data.subject&&!data.content){ showToast('Kuch content to daalo!','error'); return; }
+  data.status='draft';
+  docs.push(data);
+  saveDocs(); updateStats(); refreshDocId(); clearForm();
+  showToast('💾 Draft save: '+data.id,'warning');
+}
+
+/* ═══════════════════════════════════════════════════
+   LETTERHEAD FUNCTION (Phase 3 — reusable)
+═══════════════════════════════════════════════════ */
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return [r,g,b];
+}
+function drawLetterhead(doc, co, W, M){
+  const [r1,g1,b1]=hexToRgb(co.color1||'#D4A017');
+  const cleanName=co.name.replace(/\s*enterprise\s*$/i,'').trim();
+
+  // LOGO top-left
+  if(co.logo){
+    try{ doc.addImage(co.logo,'PNG',M,6,26,26); }catch(e){}
+  }
+  const nameX = co.logo ? M+30 : M;
+
+  // Company name — spaced uppercase (Poppins feel)
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(15);
+  doc.setTextColor(22,22,22);
+  let cx=nameX;
+  const ns=cleanName.toUpperCase();
+  for(let i=0;i<ns.length;i++){ doc.text(ns[i],cx,20); cx+=doc.getTextWidth(ns[i])+0.55; }
+
+  // Enterprise subtitle — light
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8.5);
+  doc.setTextColor(100,100,100);
+  doc.text('Enterprise', nameX, 26);
+
+  // ADDRESS block top-right with proper icons
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7.8);
+  let ay=10;
+  if(co.addr1){ doc.setTextColor(60,60,60); doc.text(co.addr1,W-M,ay,{align:'right'}); ay+=4; }
+  if(co.addr2){ doc.text(co.addr2,W-M,ay,{align:'right'}); ay+=4; }
+
+  if(co.phone){
+    const tx=W-M-doc.getTextWidth(co.phone)-5;
+    // Phone handset icon (drawn with lines)
+    doc.setDrawColor(r1,g1,b1);
+    doc.setLineWidth(0.5);
+    doc.setFillColor(r1,g1,b1);
+    // Handset body — two small rounded rects connected
+    doc.roundedRect(tx,ay-2.8,2.2,1.4,0.3,0.3,'F');
+    doc.roundedRect(tx+0.4,ay-1.4,1.4,2.2,0.3,0.3,'F');
+    doc.setLineWidth(0.4);
+    doc.line(tx+0.4,ay-1.8,tx+1.8,ay-1.8);
+    doc.setTextColor(40,40,40);
+    doc.text(co.phone,W-M,ay,{align:'right'});
+    ay+=4;
+  }
+
+  if(co.email){
+    const tx=W-M-doc.getTextWidth(co.email)-5;
+    // Envelope icon
+    doc.setDrawColor(r1,g1,b1);
+    doc.setFillColor(255,255,255);
+    doc.setLineWidth(0.4);
+    doc.rect(tx,ay-2.6,3.2,2.2,'FD');
+    // Envelope flap V lines
+    doc.setDrawColor(r1,g1,b1);
+    doc.line(tx,ay-2.6,tx+1.6,ay-1.4);
+    doc.line(tx+3.2,ay-2.6,tx+1.6,ay-1.4);
+    doc.setTextColor(40,40,40);
+    doc.text(co.email,W-M,ay,{align:'right'});
+    ay+=4;
+  }
+
+  if(co.website){
+    const tx=W-M-doc.getTextWidth(co.website)-5;
+    // Globe icon — circle with cross lines
+    doc.setDrawColor(r1,g1,b1);
+    doc.setLineWidth(0.4);
+    doc.circle(tx+1.5,ay-1.5,1.5,'S');
+    doc.line(tx,ay-1.5,tx+3,ay-1.5);
+    doc.line(tx+1.5,ay-3,tx+1.5,ay);
+    // Curved longitude lines
+    doc.ellipse(tx+1.5,ay-1.5,0.7,1.5,'S');
+    doc.setTextColor(40,40,40);
+    doc.text(co.website,W-M,ay,{align:'right'});
+    ay+=4;
+  }
+
+  if(co.gst){ doc.setTextColor(60,60,60); doc.text('GSTIN: '+co.gst,W-M,ay,{align:'right'}); }
+
+  // DOUBLE GOLDEN DIVIDER LINE (like original letterhead)
+  doc.setDrawColor(r1,g1,b1);
+  doc.setLineWidth(1.0);
+  doc.line(M,36,W-M,36);
+  doc.setLineWidth(0.25);
+  doc.setDrawColor(r1*0.65,g1*0.65,b1*0.65);
+  doc.line(M,37.5,W-M,37.5);
+}
+
+/* ═══════════════════════════════════════════════════
+   QR CODE HELPER
+═══════════════════════════════════════════════════ */
+function generateQRDataUrl(text){
+  return new Promise((resolve)=>{
+    const div=document.getElementById('qr-gen');
+    div.innerHTML='';
+    try{
+      new QRCode(div,{text,width:80,height:80,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+      setTimeout(()=>{
+        const canvas=div.querySelector('canvas')||div.querySelector('img');
+        if(canvas){
+          if(canvas.tagName==='CANVAS') resolve(canvas.toDataURL('image/png'));
+          else resolve(canvas.src);
+        } else resolve(null);
+      },300);
+    }catch(e){ resolve(null); }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   PDF GENERATOR (Phase 2,4,5,6,12 — dynamic)
+═══════════════════════════════════════════════════ */
+async function generatePDF(data){
+  const co=companies.find(c=>c.id===data.coId)||getActiveCo();
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210, M=18;
+  const [r1,g1,b1]=hexToRgb(co.color1||'#D4A017');
+  const dateStr=data.date?new Date(data.date).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}):new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+
+  // Watermark (Phase 5)
+  if(co.watermarkOn&&co.watermarkText){
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(52);
+    doc.setTextColor(200,200,200);
+    doc.setGState(new doc.GState({opacity:0.07}));
+    doc.text(co.watermarkText.toUpperCase(), W/2, 148, {align:'center', angle:35});
+    doc.setGState(new doc.GState({opacity:1}));
+  }
+
+  // Letterhead (Phase 3)
+  drawLetterhead(doc, co, W, M);
+
+  // Doc meta box — adjusted for new letterhead
+  doc.setFillColor(255,250,235);
+  doc.roundedRect(M,41,W-M-M,15,2,2,'F');
+  doc.setDrawColor(r1,g1,b1);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(M,41,W-M-M,15,2,2,'S');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(133,79,11);
+  doc.text('DOC NO: '+data.id, M+3, 47);
+  doc.text('DATE: '+dateStr, M+55, 47);
+  doc.text('TYPE: '+data.type.toUpperCase(), M+105, 47);
+  doc.text('STATUS: ISSUED', M+3, 53);
+  doc.text('PRIORITY: '+data.priority.toUpperCase(), M+55, 53);
+  if(data.refNo) doc.text('REF: '+data.refNo, M+105, 53);
+
+  let y=62;
+
+  // Recipient
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  doc.setTextColor(60,60,60);
+  doc.text('To,', M, y); y+=5;
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(20,20,20);
+  doc.text(data.toName, M, y); y+=5;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(60,60,60);
+  if(data.toCompany){ doc.text(data.toCompany,M,y); y+=5; }
+  if(data.toAddress){ doc.text(data.toAddress,M,y); y+=5; }
+  if(data.toCity){ doc.text(data.toCity,M,y); y+=5; }
+  y+=3;
+
+  // Subject
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(20,20,20);
+  const subTxt='Sub: '+data.subject;
+  doc.text(subTxt,M,y);
+  doc.setDrawColor(r1,g1,b1);
+  doc.setLineWidth(0.4);
+  doc.line(M,y+2,M+doc.getTextWidth(subTxt),y+2);
+  y+=8;
+
+  // Salutation
+  doc.setFont('helvetica','italic');
+  doc.setFontSize(10);
+  doc.setTextColor(70,70,70);
+  doc.text(data.salutation||'Dear Sir / Madam,',M,y);
+  y+=7;
+
+  // Body
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10.5);
+  doc.setTextColor(25,25,25);
+  const lines=doc.splitTextToSize(data.content, W-M-M-8);
+  const addNewPage=()=>{
+    doc.addPage();
+    if(co.watermarkOn&&co.watermarkText){
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(52);
+      doc.setTextColor(200,200,200);
+      doc.setGState(new doc.GState({opacity:0.07}));
+      doc.text(co.watermarkText.toUpperCase(),W/2,148,{align:'center',angle:35});
+      doc.setGState(new doc.GState({opacity:1}));
+    }
+    drawLetterhead(doc,co,W,M);
+    y=44;
+  };
+  lines.forEach(line=>{ if(y>264){ addNewPage(); } doc.text(line,M,y); y+=5.8; });
+
+  // Closing
+  if(data.closing){
+    if(y>264) addNewPage();
+    y+=3;
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(10);
+    doc.setTextColor(80,80,80);
+    doc.text(data.closing,M,y); y+=7;
+  }
+
+  // Signature block (Phase 4)
+  y+=4;
+  if(y>255) addNewPage();
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(10);
+  doc.setTextColor(60,60,60);
+  doc.text('Yours faithfully,',M,y); y+=5;
+  doc.setFont('helvetica','bold');
+  doc.text('For '+co.name,M,y); y+=4;
+
+  // Signature image
+  if(co.signature){
+    try{ doc.addImage(co.signature,'PNG',M,y,30,15); y+=17; }catch(e){ y+=14; }
+  } else { y+=12; }
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(20,20,20);
+  doc.text(data.issuedBy,M,y); y+=5;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.setTextColor(90,90,90);
+  doc.text(data.designation,M,y);
+
+  // QR Code generate (Phase 6)
+  let qrImgData = null;
+  if(co.qrOn){
+    const verifyUrl=(co.verifyUrl||'https://verify.example.com')+'?id='+data.id;
+    qrImgData = await generateQRDataUrl(verifyUrl);
+  }
+
+  // ── GOLDEN WAVE BOTTOM FOOTER (matching original letterhead) ──
+  const totalPages=doc.internal.getNumberOfPages();
+  for(let i=1;i<=totalPages;i++){
+    doc.setPage(i);
+
+    // Wave background fill — starts higher, ends at ~282
+    doc.setFillColor(r1,g1,b1);
+    doc.setGState(new doc.GState({opacity:0.12}));
+    doc.rect(0,242,W,40,'F');
+    doc.setGState(new doc.GState({opacity:1}));
+
+    // Wave lines — moved up so tagline fits below
+    doc.setDrawColor(r1,g1,b1);
+    doc.setLineWidth(1.8);
+    doc.lines([[30,8],[30,-8],[30,6],[30,-6],[30,4],[30,-4],[20,0]],0,258,null,'S');
+    doc.setLineWidth(0.6);
+    doc.setDrawColor(r1*0.7,g1*0.7,b1*0.7);
+    doc.lines([[25,6],[25,-6],[25,5],[25,-5],[25,3],[25,-3],[25,0],[20,0]],5,263,null,'S');
+    doc.setLineWidth(0.3);
+    doc.setDrawColor(220,200,160);
+    doc.lines([[22,4],[22,-4],[22,4],[22,-4],[22,3],[22,-3],[22,0],[20,0],[20,0]],10,267,null,'S');
+
+    // Watermark logo bottom-right (faded)
+    if(co.logo){
+      try{
+        doc.setGState(new doc.GState({opacity:0.08}));
+        doc.addImage(co.logo,'PNG',W-52,242,36,36);
+        doc.setGState(new doc.GState({opacity:1}));
+      }catch(e){}
+    }
+
+    // QR Code bottom right
+    if(co.qrOn && i===totalPages){
+      if(typeof qrImgData!=='undefined'&&qrImgData){
+        try{
+          doc.addImage(qrImgData,'PNG',W-M-22,245,20,20);
+          doc.setFont('helvetica','normal');
+          doc.setFontSize(5.5);
+          doc.setTextColor(120,120,120);
+          doc.text('Scan to verify',W-M-11,267,{align:'center'});
+        }catch(e){}
+      }
+    }
+
+    // Tagline + footer text — wave ke NEECHE
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100,100,100);
+    const tagline=co.footerText||'Rich Taste - Pure Plants | '+co.website;
+    doc.text(tagline, W/2, 278, {align:'center'});
+
+    // Page number
+    doc.setFontSize(6.5);
+    doc.setTextColor(150,150,150);
+    doc.text('Page '+i+' of '+totalPages, W/2, 284, {align:'center'});
+
+    // Doc ID bottom left small
+    doc.setFontSize(6);
+    doc.setTextColor(180,180,180);
+    doc.text(data.id, M, 284);
+  }
+
+  doc.save(co.prefix+'_'+data.id+'.pdf');
+}
+
+/* ═══════════════════════════════════════════════════
+   PREVIEW
+═══════════════════════════════════════════════════ */
+function previewDocument(){
+  const data=getFormData();
+  if(!data.subject&&!data.content){ showToast('Pehle kuch content likho!','error'); return; }
+  renderPreview(data,'preview-content');
+  document.getElementById('preview-modal').classList.add('open');
+}
+function renderPreview(data,containerId){
+  const co=companies.find(c=>c.id===data.coId)||getActiveCo();
+  const dateStr=data.date?new Date(data.date).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}):new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const c1=co.color1||'#D4A017', c2=co.color2||'#8B5E00';
+  document.getElementById(containerId).innerHTML=`
+    <div class="prev-wrap" style="padding:32px 40px 80px;font-family:'DM Sans',sans-serif;">
+      ${co.watermarkOn&&co.watermarkText?`<div class="prev-wm" style="color:${c1}">${co.watermarkText}</div>`:''}
+      <div class="prev-hdr">
+        <div class="prev-logo-area" style="display:flex;align-items:center;gap:10px">
+          ${co.logo?`<img src="${co.logo}" style="height:48px;width:auto;object-fit:contain" alt="logo">`:''}
+          <div>
+            <div style="font-weight:700;font-size:16px;letter-spacing:4px;color:#1a1a1a;text-transform:uppercase">${co.name.replace(/\s*enterprise\s*$/i,'').trim()}</div>
+            <div style="font-weight:300;font-size:9px;color:#888;letter-spacing:2px;margin-top:2px">Enterprise</div>
+          </div>
+        </div>
+        <div class="prev-addr" style="font-size:10px;color:#555;line-height:1.75;text-align:right">
+          ${[co.addr1,co.addr2].filter(Boolean).map(l=>`<div>${l}</div>`).join('')}
+          ${co.phone?`<div><span style="color:${c1}">📞</span> ${co.phone}</div>`:''}
+          ${co.email?`<div><span style="color:${c1}">✉️</span> ${co.email}</div>`:''}
+          ${co.website?`<div><span style="color:${c1}">🌐</span> ${co.website}</div>`:''}
+          ${co.gst?`<div>GSTIN: ${co.gst}</div>`:''}
+        </div>
+      </div>
+      <div style="height:2px;background:${c1};margin:10px 0 1px"></div>
+      <div style="height:0.5px;background:${c1}88;margin-bottom:12px"></div>
+      <div style="background:#FFF8E7;border:1px solid ${c1}40;border-radius:5px;padding:8px 12px;display:flex;gap:18px;flex-wrap:wrap;font-size:9.5px;margin-bottom:14px">
+        <div><div style="color:#888;font-size:8px;text-transform:uppercase;letter-spacing:.5px">Doc No.</div><div style="font-weight:700;color:${c1}">${data.id}</div></div>
+        <div><div style="color:#888;font-size:8px;text-transform:uppercase;letter-spacing:.5px">Date</div><div style="font-weight:700;color:${c1}">${dateStr}</div></div>
+        <div><div style="color:#888;font-size:8px;text-transform:uppercase;letter-spacing:.5px">Type</div><div style="font-weight:700;color:${c1}">${data.type}</div></div>
+        <div><div style="color:#888;font-size:8px;text-transform:uppercase;letter-spacing:.5px">Priority</div><div style="font-weight:700;color:${c1}">${data.priority}</div></div>
+        ${data.refNo?`<div><div style="color:#888;font-size:8px;text-transform:uppercase;letter-spacing:.5px">Ref</div><div style="font-weight:700;color:${c1}">${data.refNo}</div></div>`:''}
+      </div>
+      <div class="prev-to"><div style="color:#888;font-size:10px">To,</div><div style="font-weight:700;font-size:13px">${data.toName||'[Recipient]'}</div>${data.toCompany?`<div style="font-size:11px">${data.toCompany}</div>`:''}${data.toAddress?`<div style="font-size:11px">${data.toAddress}</div>`:''}${data.toCity?`<div style="font-size:11px">${data.toCity}</div>`:''}</div>
+      <div style="font-size:13px;font-weight:700;margin:12px 0 4px;padding-bottom:4px;border-bottom:2px solid ${c1}">Sub: ${data.subject||'[Subject]'}</div>
+      <div style="color:#555;margin-bottom:10px;font-style:italic;font-size:11px">${data.salutation||'Dear Sir / Madam,'}</div>
+      <div style="font-size:11.5px;line-height:1.85;white-space:pre-wrap;min-height:120px">${(data.content||'[Content...]').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      ${data.closing?`<div style="margin-top:12px;color:#555;font-style:italic;font-size:11px">${data.closing}</div>`:''}
+      <div style="margin-top:28px;font-size:11.5px">
+        <div style="color:#666">Yours faithfully,</div>
+        <div style="font-weight:600;margin-top:2px">For ${co.name.replace(/\s*enterprise\s*$/i,'').trim()} Enterprise</div>
+        ${co.signature?`<img src="${co.signature}" style="max-height:40px;margin:8px 0;display:block" alt="sig">`:'<div style="height:28px"></div>'}
+        <div style="font-weight:700">${data.issuedBy||'[Signatory]'}</div>
+        <div style="color:#777;font-size:10px">${data.designation||''}</div>
+      </div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:72px;overflow:hidden">
+        ${co.logo?`<img src="${co.logo}" style="position:absolute;right:24px;bottom:16px;height:50px;opacity:0.08;object-fit:contain" alt="">`:''}
+        <svg viewBox="0 0 595 72" xmlns="http://www.w3.org/2000/svg" style="width:100%;position:absolute;bottom:0">
+          <path d="M0,55 Q80,20 160,45 Q240,65 320,38 Q400,10 480,40 Q540,58 595,35 L595,72 L0,72 Z" fill="${c1}" opacity="0.18"/>
+          <path d="M0,62 Q70,40 150,55 Q240,70 330,48 Q410,28 490,52 Q540,65 595,48 L595,72 L0,72 Z" fill="${c1}" opacity="0.35"/>
+          <path d="M0,68 Q100,55 200,64 Q300,72 400,60 Q480,50 595,65 L595,72 L0,72 Z" fill="${c1}" opacity="0.7"/>
+        </svg>
+        <div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:9px;color:#888;z-index:2">${co.footerText||'Rich Taste - Pure Plants | '+co.website}</div>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════
+   RECORDS (Phase 8)
+═══════════════════════════════════════════════════ */
+function renderRecords(){
+  const q=(document.getElementById('search-input')?.value||'').toLowerCase();
+  const sf=document.getElementById('filter-status')?.value||'';
+  const tf=document.getElementById('filter-type')?.value||'';
+  let filtered=[...getDocsForCo(activeCoId)].reverse().filter(d=>{
+    const mq=!q||d.id.toLowerCase().includes(q)||(d.toName||'').toLowerCase().includes(q)||(d.subject||'').toLowerCase().includes(q);
+    const ms=!sf||d.status===sf;
+    const mt=!tf||d.typeCode===tf;
+    return mq&&ms&&mt;
+  });
+  const tbody=document.getElementById('records-tbody');
+  const empty=document.getElementById('records-empty');
+  if(!filtered.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML=filtered.map(d=>`<tr>
+    <td><span class="chip">${d.id}</span></td>
+    <td>${d.date?new Date(d.date).toLocaleDateString('en-IN'):'-'}</td>
+    <td style="font-size:12px">${d.type}</td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.toName||'-'}</td>
+    <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.subject||'-'}</td>
+    <td style="font-size:12px">${d.priority}</td>
+    <td><span class="badge badge-${d.status}">${d.status}</span></td>
+    <td><div style="display:flex;gap:5px">
+      <button class="btn btn-sm btn-outline" onclick="viewDoc('${d.id}')">View</button>
+      ${d.status==='issued'?`<button class="btn btn-sm btn-outline" onclick="redownloadPDF('${d.id}')">PDF</button>`:''}
+      ${d.status==='draft'?`<button class="btn btn-sm btn-success" onclick="issueDraft('${d.id}')">Issue</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   VIEW MODAL
+═══════════════════════════════════════════════════ */
+let currentViewId=null;
+function viewDoc(id){
+  currentViewId=id;
+  const d=docs.find(x=>x.id===id);
+  if(!d) return;
+  document.getElementById('m-title').textContent='Document: '+d.id;
+  document.getElementById('m-body').innerHTML=`
+    <div class="irow"><span class="ik">Document No.</span><span class="iv" style="color:var(--brand2);font-weight:700">${d.id}</span></div>
+    <div class="irow"><span class="ik">Date</span><span class="iv">${d.date?new Date(d.date).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}):'-'}</span></div>
+    <div class="irow"><span class="ik">Type</span><span class="iv">${d.type}</span></div>
+    <div class="irow"><span class="ik">Priority</span><span class="iv">${d.priority}</span></div>
+    <div class="irow"><span class="ik">Ref No.</span><span class="iv">${d.refNo||'-'}</span></div>
+    <div class="irow"><span class="ik">To</span><span class="iv">${d.toName}${d.toCompany?', '+d.toCompany:''}</span></div>
+    <div class="irow"><span class="ik">Address</span><span class="iv">${[d.toAddress,d.toCity].filter(Boolean).join(', ')||'-'}</span></div>
+    <div class="irow"><span class="ik">Subject</span><span class="iv" style="font-weight:500">${d.subject}</span></div>
+    <div class="irow"><span class="ik">Issued By</span><span class="iv">${d.issuedBy} (${d.designation})</span></div>
+    <div class="irow"><span class="ik">Status</span><span class="iv"><span class="badge badge-${d.status}">${d.status}</span></span></div>
+    <div class="irow"><span class="ik">Created At</span><span class="iv">${new Date(d.createdAt).toLocaleString('en-IN')}</span></div>
+    <div style="margin-top:12px"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin-bottom:6px">Content</div>
+    <div class="cprev">${d.content}</div></div>`;
+  document.getElementById('m-footer').innerHTML=`
+    ${d.status==='issued'?`<button class="btn btn-gold" onclick="redownloadPDF('${d.id}')">📄 PDF Download</button>`:''}
+    ${d.status==='draft'?`<button class="btn btn-success" onclick="issueDraft('${d.id}')">✅ Issue Karein</button>`:''}
+    ${d.status!=='cancelled'?`<button class="btn btn-danger" onclick="cancelDocument('${d.id}')">❌ Cancel</button>`:''}
+    <button class="btn btn-outline" onclick="closeModal('view-modal')">Bandh</button>`;
+  document.getElementById('view-modal').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function redownloadPDF(id){
+  const d=docs.find(x=>x.id===id);
+  if(d){ generatePDF(d); showToast('PDF download ho rahi hai!','success'); }
+}
+function issueDraft(id){
+  const d=docs.find(x=>x.id===id);
+  if(!d) return;
+  if(!confirm('Issue karein? PDF bhi generate hogi.')) return;
+  d.status='issued'; saveDocs(); generatePDF(d); updateStats(); renderRecords(); closeModal('view-modal');
+  showToast('✅ '+id+' issued!','success');
+}
+function cancelDocument(id){
+  if(!confirm('Cancel karein document "'+id+'"?')) return;
+  const d=docs.find(x=>x.id===id);
+  if(d){ d.status='cancelled'; saveDocs(); updateStats(); renderRecords(); closeModal('view-modal'); showToast('Document cancelled','warning'); }
+}
+
+/* ═══════════════════════════════════════════════════
+   VERIFY (Phase 7)
+═══════════════════════════════════════════════════ */
+function verifyDocument(){
+  const inp=(document.getElementById('verify-input')?.value||'').trim().toUpperCase();
+  const result=document.getElementById('vresult');
+  if(!inp){ showToast('Document number daalo!','error'); return; }
+  const found=docs.find(d=>d.id===inp);
+  result.style.display='block';
+  if(found){
+    const dateStr=found.date?new Date(found.date).toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'}):'-';
+    const sc=found.status==='issued'?'var(--success)':found.status==='cancelled'?'var(--danger)':'var(--warn)';
+    result.className='vresult vok';
+    result.innerHTML=`<h3>✅ Verified — Genuine Document</h3>
+      ${[['Document No.',found.id],['Date',dateStr],['Type',found.type],['Priority',found.priority],
+         ['To',found.toName+(found.toCompany?', '+found.toCompany:'')],['Subject',found.subject],
+         ['Ref No.',found.refNo||'-'],['Issued By',found.issuedBy+' ('+found.designation+')'],
+         ['Status',`<span style="color:${sc};font-weight:700">${found.status.toUpperCase()}</span>`],
+         ['Issued On',new Date(found.createdAt).toLocaleString('en-IN')]
+      ].map(([k,v])=>`<div class="vrow"><span class="vk">${k}</span><span class="vv">${v}</span></div>`).join('')}`;
+  } else {
+    result.className='vresult vfail';
+    result.innerHTML=`<h3>❌ Document Nahi Mila</h3>
+      <p style="font-size:13px;margin-top:4px;color:var(--danger)">Doc No. <strong>${inp}</strong> registered nahi hai.</p>
+      <p style="font-size:12px;margin-top:8px;color:#555">Yeh document fake, tampered, ya galat number ho sakta hai. Company se sampark karein.</p>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   TEMPLATES (Phase 9)
+═══════════════════════════════════════════════════ */
+const TEMPLATES=[
+  {
+    code:'BL', typeCode:'BL', icon:'📩', name:'Business Letter',
+    desc:'General business correspondence',
+    subject:'[Vishay yahan likhein]',
+    content:`Aapka patr prapt hua, jiske liye dhanyavaad.
+
+Hum aapko suchit karna chahte hain ki [matter yahan likhein].
+
+Agar aapko koi additional jaankari chahiye, kripya hamse sampark karein.
+
+Aapke sahyog ke liye aabhar.`
+  },
+  {
+    code:'INV', typeCode:'INV', icon:'🧾', name:'Invoice / Bill',
+    desc:'Payment demand / bill',
+    subject:'Invoice No. [INV-XXXX] — Payment Request',
+    content:`Dear Sir/Madam,
+
+Please find below the details of invoice raised against your account:
+
+Description of Goods/Services: [Describe items/services]
+Quantity: [Qty]
+Rate: Rs. [Rate]
+Subtotal: Rs. [Amount]
+GST (18%): Rs. [GST Amount]
+Total Amount Due: Rs. [Total]
+
+Payment Due Date: [Date]
+Bank Details:
+  Bank Name: [Bank]
+  Account No.: [Acc No.]
+  IFSC Code: [IFSC]
+
+Kripya uparokt tarikh tak bhugtan karein.
+
+Dhanyavaad.`
+  },
+  {
+    code:'QT', typeCode:'QT', icon:'💰', name:'Quotation',
+    desc:'Price quote / estimate',
+    subject:'Quotation for [Product/Service]',
+    content:`Dear Sir/Madam,
+
+Aapke request ke anusar hum neeche quotation prastut karte hain:
+
+Item 1: [Description] — Qty: [Qty] — Rate: Rs. [Rate] — Amount: Rs. [Amount]
+Item 2: [Description] — Qty: [Qty] — Rate: Rs. [Rate] — Amount: Rs. [Amount]
+
+Sub Total: Rs. [Amount]
+GST: Rs. [Amount]
+Grand Total: Rs. [Amount]
+
+Validity: 30 days from the date of this quotation
+Delivery: [Delivery terms]
+Payment Terms: [Payment terms]
+
+Agar koi modification chahiye to kripya sampark karein.`
+  },
+  {
+    code:'APT', typeCode:'APT', icon:'👔', name:'Appointment Letter',
+    desc:'Employee appointment / HR letter',
+    subject:'Appointment Letter — [Post Name]',
+    content:`Dear [Candidate Name],
+
+Hum aapko yeh suchit karte hain ki aapko [Company Name] mein [Designation] ke pad par niyukt kiya ja raha hai.
+
+Joining Date: [Date]
+Department: [Department Name]
+Reporting To: [Manager Name]
+CTC: Rs. [Amount] per annum
+Work Location: [Location]
+
+Terms & Conditions:
+1. Yeh niyukti 6 mahine ki probation period ke saath hai.
+2. Notice period: 1 mahina
+3. Confidentiality agreement lagu hogi.
+
+Kripya joining ke samay yeh letter saath laayein.
+
+Badhai ho aur swagat hai!`
+  },
+  {
+    code:'NOC', typeCode:'NOC', icon:'✅', name:'NOC Certificate',
+    desc:'No Objection Certificate',
+    subject:'No Objection Certificate — [Name]',
+    content:`To Whomsoever It May Concern,
+
+Yeh pramaan patra is baat ki pushti karta hai ki [Name], [Designation], hamare yahan [Duration] se karyarat hain/the.
+
+Humein unke [visa application / bank loan / higher studies / other purpose] ke liye koi aapatti nahi hai.
+
+In par koi vibhagiya/vittiya daawaydari baaki nahi hai.
+
+Yeh pramaan patra request par diya gaya hai.`
+  },
+  {
+    code:'EXP', typeCode:'EXP', icon:'🏅', name:'Experience Letter',
+    desc:'Employment experience certificate',
+    subject:'Experience Certificate — [Employee Name]',
+    content:`To Whomsoever It May Concern,
+
+Yeh pramaan patra is baat ki pushti karta hai ki [Employee Name] ne hamare sansthan [Company Name] mein [Joining Date] se [Last Working Date] tak [Designation] ke pad par kaam kiya hai.
+
+Unka kaam aur charitr atyant santoshjanak raha. Ve mehanti, ईmandar aur samarpan se kaam karne wale the.
+
+Hum unhe unke bhavishy ke prayas mein shubhkamnayen dete hain.`
+  },
+  {
+    code:'NTC', typeCode:'NTC', icon:'📢', name:'Notice',
+    desc:'Official notice / circular',
+    subject:'Notice — [Vishay]',
+    content:`Tamaam sambhashit vyaktiyon / vibhagon ko soochit kiya jaata hai ki:
+
+[Yahan notice ka poora vivran likhein]
+
+Kripya iska palan sunsuchit karein.
+
+Adhik jaankari ke liye sampark karein.`
+  },
+  {
+    code:'AGR', typeCode:'AGR', icon:'🤝', name:'Agreement',
+    desc:'Business agreement / contract',
+    subject:'Agreement Between [Party A] and [Party B]',
+    content:`Yeh agreement [Date] ko [Party A — Name, Address] (Party A) aur [Party B — Name, Address] (Party B) ke beech ki gayi hai.
+
+Uddeshy (Purpose):
+[Agreement ka purpose]
+
+Terms aur Conditions:
+1. [Term 1]
+2. [Term 2]
+3. [Term 3]
+
+Validity: [Start Date] se [End Date] tak
+
+Dono parties is agreement se sahmat hain.
+
+Party A                    Party B
+Signature: _______         Signature: _______
+Name: _______              Name: _______
+Date: _______              Date: _______`
+  }
+];
+
+function renderTemplatesPage(){
+  const el=document.getElementById('tpl-list');
+  el.innerHTML=TEMPLATES.map(t=>`
+    <div class="tpl-card" onclick="useTemplate('${t.code}')">
+      <div class="tpl-ico">${t.icon}</div>
+      <div class="tpl-name">${t.name}</div>
+      <div class="tpl-desc">${t.desc}</div>
+      <div style="margin-top:10px"><button class="btn btn-gold btn-sm">Use Template</button></div>
+    </div>`).join('');
+}
+function renderQuickTemplates(){
+  const el=document.getElementById('quick-tpl-grid');
+  if(!el) return;
+  el.innerHTML=TEMPLATES.slice(0,4).map(t=>`
+    <div class="tpl-card" onclick="useTemplate('${t.code}')">
+      <div class="tpl-ico">${t.icon}</div>
+      <div class="tpl-name">${t.name}</div>
+      <div class="tpl-desc">${t.desc}</div>
+    </div>`).join('');
+}
+function useTemplate(code){
+  const t=TEMPLATES.find(x=>x.code===code);
+  if(!t) return;
+  // Set doc type
+  const typeEl=document.getElementById('doc-type');
+  if(typeEl){
+    for(let i=0;i<typeEl.options.length;i++){
+      if(typeEl.options[i].value===t.typeCode){ typeEl.selectedIndex=i; break; }
+    }
+    refreshDocId();
+  }
+  const subEl=document.getElementById('subject'); if(subEl) subEl.value=t.subject;
+  const cEl=document.getElementById('content'); if(cEl) cEl.value=t.content;
+  showPanel('create');
+  showToast('Template loaded: '+t.name,'success');
+}
+
+/* ═══════════════════════════════════════════════════
+   EXPORT / IMPORT (Phase 8)
+═══════════════════════════════════════════════════ */
+function exportData(){
+  const blob=new Blob([JSON.stringify({docs,companies,activeCoId,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='SVE_Backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('✅ Data export ho gaya!','success');
+}
+function importData(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!data.docs){ showToast('Invalid backup file!','error'); return; }
+      if(!confirm('Import karein? '+data.docs.length+' documents load honge.')) return;
+      docs=data.docs;
+      if(data.companies&&data.companies.length) companies=data.companies;
+      if(data.activeCoId) activeCoId=data.activeCoId;
+      saveDocs(); saveCo();
+      applyBranding(); updateCompanySwitcher(); updateDashboard();
+      showToast(data.docs.length+' documents import ho gaye!','success');
+    }catch(err){ showToast('File error! Invalid format.','error'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════ */
+function updateDashboard(){ updateStats(); renderActivity(); }
+function updateStats(){
+  const coDocs=getDocsForCo(activeCoId);
+  document.getElementById('st-total').textContent=coDocs.length;
+  document.getElementById('st-issued').textContent=coDocs.filter(d=>d.status==='issued').length;
+  document.getElementById('st-draft').textContent=coDocs.filter(d=>d.status==='draft').length;
+  document.getElementById('st-cancel').textContent=coDocs.filter(d=>d.status==='cancelled').length;
+  document.getElementById('sidebar-count').textContent=coDocs.length;
+}
+function renderActivity(){
+  const el=document.getElementById('activity-list');
+  if(!el) return;
+  const recent=[...getDocsForCo(activeCoId)].reverse().slice(0,8);
+  if(!recent.length){ el.innerHTML='<div class="empty" style="padding:2rem"><div class="empty-d">Abhi koi documents nahi hain</div></div>'; return; }
+  el.innerHTML=recent.map(d=>`
+    <div class="act-item">
+      <div class="act-dot d-${d.status}"></div>
+      <div class="act-id">${d.id}</div>
+      <div class="act-det">${d.type} — ${d.subject||'(no subject)'} — ${d.toName||'-'}</div>
+      <div class="act-time">${new Date(d.createdAt).toLocaleDateString('en-IN')}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════
+   DANGER
+═══════════════════════════════════════════════════ */
+function clearAllData(){
+  if(!confirm('SABB DATA DELETE KARNA HAI? Undo nahi hoga!')) return;
+  if(!confirm('Last chance — pakka?')) return;
+  docs=docs.filter(d=>d.coId!==activeCoId);
+  saveDocs(); updateDashboard(); showToast('Sab data delete ho gaya','warning');
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+type;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+/* ═══════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════ */
+loadAll();
+applyBranding();
+updateCompanySwitcher();
+setDefaultDate();
+refreshDocId();
+prefillDefaults();
+renderQuickTemplates();
+updateDashboard();
+// topbar date
+function updateTopDate(){
+  const el=document.getElementById('topbar-date');
+  if(el) el.textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+updateTopDate(); setInterval(updateTopDate,60000);
+
+// color pickers sync
+document.getElementById('s-color1').addEventListener('input',function(){
+  document.getElementById('s-color1-hex').value=this.value;
+});
+document.getElementById('s-color2').addEventListener('input',function(){
+  document.getElementById('s-color2-hex').value=this.value;
+});
+document.getElementById('co-color').addEventListener('input',function(){
+  document.getElementById('co-color-hex').value=this.value;
+});
+
+// close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click',function(e){ if(e.target===ov) ov.classList.remove('open'); });
+});
+
+// verify enter key
+document.getElementById('verify-input')?.addEventListener('keydown',function(e){ if(e.key==='Enter') verifyDocument(); });
+</script>
+</body>
+</html>
